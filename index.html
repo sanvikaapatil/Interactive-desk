@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Desk — interactive scene</title>
-<meta name="claude:search" content="An interactive photographic desk scene split into five hover-highlighted sections that assemble on screen with a staggered dissolve-swipe. The wall lamp is clickable and cycles the room from daylight to a lamp-lit night to lights-out; the plant's leaves sway and it says hello on hover; the oval wall clock shows the real current time in California; the iMac display plays a design showreel with a play/pause control; the three framed prints on the wall cycle through portfolio work, one frame at a time and link to the work page; the mug raises vapour and talks about coffee; the notebook opens an A4 resume preview with a download button; the keyboard offers an email address; three circles above the display link to LinkedIn, email and a live CV; the papercut links to a side-folio; the pencil cup rattles and the lamp switch clicks. A portfolio hero element, workspace mockup, or interactive desk illustration.">
+<meta name="claude:search" content="An interactive photographic desk scene split into five hover-highlighted sections that assemble on screen with a staggered dissolve-swipe. The wall lamp is clickable and cycles the room from daylight to a lamp-lit night to lights-out; the plant's leaves sway and it says hello on hover; the oval wall clock shows the real current time in California; the iMac display plays a design showreel with a play/pause control; the three framed prints on the wall cycle through portfolio work, one frame at a time and link to the work page; the mug raises vapour and talks about coffee; the notebook opens a resume preview in a pop-up; the keyboard offers an email address; three circles above the display link to LinkedIn, email and a live CV; the papercut links to a side-folio; the pencil cup rattles and the lamp switch clicks. A portfolio hero element, workspace mockup, or interactive desk illustration.">
 <style>
 /* ════════════════════════════════════════════════════════════
    DESK SCENE — 5 panels, live clock, lamp dimmer, swaying plant
@@ -355,6 +355,10 @@ body[data-state="night-off"] .screen .amb.nightoff{opacity:1}
   transition:transform .42s cubic-bezier(.2,.9,.25,1);
 }
 .modal.open .sheet{transform:none}
+/* a live web-page resume fills a browser-window-shaped sheet, not an A4 page */
+.sheet.web{width:min(94vw,940px)}
+.sheet.web .sheetBody{padding:0;background:#fff}
+.sheet.web .page{width:100%;height:100%;aspect-ratio:auto;box-shadow:none;border-radius:0}
 .sheetBar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #ECEBE8;flex:none}
 .sheetBar h2{font-size:15px;font-weight:600;letter-spacing:.01em;margin-right:auto;color:#17181A}
 .sheetBar a,.sheetBar button{
@@ -363,6 +367,7 @@ body[data-state="night-off"] .screen .amb.nightoff{opacity:1}
 }
 .sheetBar a:hover,.sheetBar button:hover{background:#F4F3F1}
 .sheetBar .cta{background:#17181A;border-color:#17181A;color:#fff;display:flex;align-items:center;gap:7px}
+.sheetBar .cta[hidden]{display:none}   /* the flex rule must not defeat the hidden attribute */
 .sheetBar .cta:hover{background:#000}
 .sheetBar .cta svg{width:14px;height:14px;fill:currentColor}
 .sheetBar .x{padding:8px 12px;line-height:1}
@@ -587,13 +592,15 @@ const FRAME_ART = [
 const FRAME_EVERY = 2600;      // ms between one frame changing and the next
 
 /* ── the two links you can set from Framer ───────────────────────────────
-   Leave these empty and set them on the embed URL instead — whatever is in
-   the URL wins over the lines below:
-     ?resume=<url to the PDF>   the page shown in the resume pop-up
-     ?doc=<url to the live CV>  where the document circle goes
-   A Google Drive share link works for either; it is turned into a preview
-   link on its own.  With ?doc left empty the circle opens the pop-up.     */
-const RESUME_PDF = "";
+   Leave these on the lines below or override them on the embed URL — the
+   URL wins:
+     ?resume=<url>   what the resume pop-up shows: a live web page (like the
+                     Framer resume page below) OR a PDF / Google-Drive file.
+                     A web page fills the pop-up; a PDF shows as an A4 page
+                     with a Download button.
+     ?doc=<url>      where the document circle goes; empty opens the pop-up.
+   A Google Drive share link is turned into a preview link on its own.      */
+const RESUME_PDF = "https://sanvikapatil.framer.website/resume";
 const DOC_LINK   = "";
 
 const EMAIL = "sanvikaa.patil@gmail.com";
@@ -851,23 +858,33 @@ const modal = document.getElementById('resumeModal');
 const qs    = new URLSearchParams(location.search);
 const drive = u => u.replace(/^(https:\/\/drive\.google\.com\/file\/d\/[^/]+)\/.*$/, '$1/preview');
 const resumeSrc = (qs.get('resume') || RESUME_PDF || '').trim();
+/* a document (PDF or a Drive file) gets the A4 frame + Download; anything
+   else is treated as a live web page that fills the pop-up */
+const isDoc = /\.pdf($|[?#])/i.test(resumeSrc) ||
+              /drive\.google\.com\/file\//.test(resumeSrc);
 let sheetFrame = null;
 if (resumeSrc) {
   const note = document.getElementById('resumeNote');
   if (note) note.remove();
   sheetFrame = document.createElement('iframe');
   sheetFrame.title = 'Resume';
-  document.getElementById('resumePage').appendChild(sheetFrame);
-  // Drive gets its own download URL; anything else opens in a tab to be saved
-  const dl = resumeSrc.replace(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/.*$/,
-                               'https://drive.google.com/uc?export=download&id=$1');
-  for (const [id, href] of [['resumeOpen', resumeSrc], ['resumeGet', dl]]) {
-    const el = document.getElementById(id); el.href = href; el.hidden = false;
+  const page = document.getElementById('resumePage');
+  page.appendChild(sheetFrame);
+  document.getElementById('resumeOpen').href = resumeSrc;
+  document.getElementById('resumeOpen').hidden = false;
+  if (isDoc) {
+    // a Drive file gets its own download URL; a PDF opens in a tab to be saved
+    const dl = resumeSrc.replace(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/.*$/,
+                                 'https://drive.google.com/uc?export=download&id=$1');
+    const get = document.getElementById('resumeGet'); get.href = dl; get.hidden = false;
+  } else {
+    // a live web page: fill the sheet, no A4 frame, no Download
+    document.querySelector('.sheet').classList.add('web');
   }
 }
-/* a Google Drive share link becomes a preview link; everything else is used
-   as given — PDF viewer fragments like #view=FitH are unreliable in a frame */
-const viewSrc = () => drive(resumeSrc);
+/* a Drive link becomes a preview link; a web page or plain PDF is used as given
+   (PDF viewer fragments like #view=FitH are unreliable in a frame) */
+const viewSrc = () => isDoc ? drive(resumeSrc) : resumeSrc;
 
 /* the document circle: a live CV link, or the pop-up when none is set */
 const docLink = document.getElementById('docLink');
