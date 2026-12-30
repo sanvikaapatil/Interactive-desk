@@ -2,17 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>
-  /* Desktop entry point. Narrow screens (phones, < 768px) are handed to the
-     mobile build before anything heavy loads. mobile.html never redirects back. */
-  (function () {
-    try {
-      var w = window.innerWidth || document.documentElement.clientWidth || 0;
-      if (w && w < 768) location.replace('mobile.html' + location.search + location.hash);
-    } catch (e) {}
-  })();
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Desk — interactive scene</title>
 <meta name="claude:search" content="An interactive photographic desk scene split into five hover-highlighted sections that assemble on screen with a staggered dissolve-swipe. The wall lamp is clickable and cycles the room from daylight to a lamp-lit night to lights-out; the plant's leaves sway and it says hello on hover; the oval wall clock shows the real current time in California; the iMac display plays a design showreel with a play/pause control; the three framed prints on the wall cycle through portfolio work, one frame at a time and link to the work page; the mug raises vapour and talks about coffee; the notebook opens a resume preview in a pop-up; the keyboard offers an email address; three circles above the display link to LinkedIn, email and a live CV; the papercut links to a side-folio; the pencil cup rattles and the lamp switch clicks. On phones and portrait tablets the scene restacks into five photographic tiles with tap-to-reveal pills and a one-time guided tour, since hover is unavailable on touch. A responsive portfolio hero element, workspace mockup, or interactive desk illustration.">
 <style>
@@ -441,10 +431,15 @@ body[data-state="night-off"] .screen .amb.nightoff{opacity:1}
 .mscene{position:relative;width:min(100vw,56.25vh);aspect-ratio:1125/2000;
         --mu:.33px;-webkit-tap-highlight-color:transparent;user-select:none}
 
-/* This file is the DESKTOP build. Phones are redirected to mobile.html by the
-   script in <head>, so this page only ever shows the desktop scene. */
-.stage{display:grid}
-.mstage{display:none}
+/* One breakpoint governs the whole page: < 768px shows the mobile scene,
+   >= 768px shows the desktop scene. Width only, never aspect ratio, so an
+   iframe of any shape is handled correctly. The JS below uses the same 768px. */
+.stage{display:none}
+.mstage{display:grid}
+@media (min-width:768px){
+  .stage{display:grid}
+  .mstage{display:none}
+}
 
 /* ── tiles ───────────────────────────────────────────────── */
 .mtile{position:absolute;overflow:hidden;border-radius:calc(var(--mu)*30);background:#191b1e}
@@ -1213,7 +1208,7 @@ new IntersectionObserver(([e], obs) => {
    ════════════════════════════════════════════════════════════ */
 const mscene = document.getElementById('mscene');
 if (mscene) {
-  const mq = matchMedia('(max-aspect-ratio:85/100)');
+  const mq = matchMedia('(max-width:767.98px)');   // same 768px breakpoint as the CSS
   const M  = id => document.getElementById(id);
 
   const setMU = () => mscene.style.setProperty('--mu', (mscene.clientWidth / 1125) + 'px');
@@ -1368,6 +1363,18 @@ if (mscene) {
     setTimeout(() => { mscene.classList.add('ready'); if (!tourSeen) runTour(); }, 1500);
   }, { threshold:.3 }).observe(mscene);
 }
+
+/* ── width is the single switch: keep the hidden layout's video paused, and
+      react to resize / rotation across the 768px breakpoint ──────────────── */
+const mobileBP = matchMedia('(max-width:767.98px)');
+const pauseHiddenVideo = () => {
+  const desktopVid = document.getElementById('screenVideo');
+  const mobileVid  = document.getElementById('mVideo');
+  if (mobileBP.matches) { if (desktopVid) desktopVid.pause(); }  // mobile shown → desktop video silent
+  else                  { if (mobileVid)  mobileVid.pause();  }  // desktop shown → mobile video silent
+};
+mobileBP.addEventListener('change', pauseHiddenVideo);
+pauseHiddenVideo();
 
 })();
 </script>
