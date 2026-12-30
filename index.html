@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Desk — interactive scene</title>
-<meta name="claude:search" content="An interactive photographic desk scene split into five hover-highlighted sections that assemble on screen with a staggered dissolve-swipe. The wall lamp is clickable and cycles the room from daylight to a lamp-lit night to lights-out; the plant's leaves sway and it says hello on hover; the oval wall clock shows the real current time in California; the iMac display plays a design showreel with a play/pause control; the three framed prints on the wall cycle through portfolio work, one frame at a time and link to the work page; the mug raises vapour and talks about coffee; the notebook opens a resume preview in a pop-up; the keyboard offers an email address; three circles above the display link to LinkedIn, email and a live CV; the papercut links to a side-folio; the pencil cup rattles and the lamp switch clicks. A portfolio hero element, workspace mockup, or interactive desk illustration.">
+<meta name="claude:search" content="An interactive photographic desk scene split into five hover-highlighted sections that assemble on screen with a staggered dissolve-swipe. The wall lamp is clickable and cycles the room from daylight to a lamp-lit night to lights-out; the plant's leaves sway and it says hello on hover; the oval wall clock shows the real current time in California; the iMac display plays a design showreel with a play/pause control; the three framed prints on the wall cycle through portfolio work, one frame at a time and link to the work page; the mug raises vapour and talks about coffee; the notebook opens a resume preview in a pop-up; the keyboard offers an email address; three circles above the display link to LinkedIn, email and a live CV; the papercut links to a side-folio; the pencil cup rattles and the lamp switch clicks. On phones and portrait tablets the scene restacks into five photographic tiles with tap-to-reveal pills and a one-time guided tour, since hover is unavailable on touch. A responsive portfolio hero element, workspace mockup, or interactive desk illustration.">
 <style>
 /* ════════════════════════════════════════════════════════════
    DESK SCENE — 5 panels, live clock, lamp dimmer, swaying plant
@@ -233,13 +233,14 @@ body[data-state="night-off"] .leaves .nightoff{opacity:1}
 }
 .frameWin img{
   position:absolute;inset:0;width:100%;height:100%;
-  object-fit:contain;padding:calc(var(--u)*5);box-sizing:border-box;
+  object-fit:cover;object-position:center;
   opacity:0;transition:opacity .4s cubic-bezier(.4,0,.2,1);
 }
 .frameWin img.on{opacity:1}
-#fA{left:72.75%;top:29.244%;width:5.90%;height:13.600%}
-#fB{left:84.20%;top:16.889%;width:5.55%;height:14.044%}
-#fC{left:84.05%;top:40.444%;width:5.65%;height:12.089%}
+/* openings measured off scene-day.jpg by edge detection, so the art fills them exactly */
+#fA{left:72.75%;top:29.333%;width:5.85%;height:13.423%}
+#fB{left:84.00%;top:17.067%;width:5.80%;height:14.044%}
+#fC{left:83.95%;top:40.800%;width:5.75%;height:11.822%}
 
 /* ── the three link circles on the wall above the display ── */
 .links{position:absolute;left:41.4%;top:12.4%;width:17.2%;height:7.65%;
@@ -418,6 +419,173 @@ body[data-state="night-off"] .screen .amb.nightoff{opacity:1}
   .leaves.sway{animation:none}
   .screen .amb{animation:none}
 }
+
+/* ════════════════════════════════════════════════════════════
+   MOBILE / PORTRAIT  —  five photographic tiles, stacked.
+   Native tile space is 1125 × 2000.  --mu = 1 tile-pixel.
+   Hover is gone here: a tap reveals each pill, a second tap acts,
+   and a one-time guided tour walks through the whole desk.
+   ════════════════════════════════════════════════════════════ */
+.mstage{position:fixed;inset:0;display:none;place-items:center;overflow:hidden;
+        background:var(--page);transition:background .9s cubic-bezier(.4,0,.2,1)}
+.mscene{position:relative;width:min(100vw,56.25vh);aspect-ratio:1125/2000;
+        --mu:.33px;-webkit-tap-highlight-color:transparent;user-select:none}
+
+/* swap the whole experience by orientation */
+@media (max-aspect-ratio:85/100){ .stage{display:none} .mstage{display:grid} }
+
+/* ── tiles ───────────────────────────────────────────────── */
+.mtile{position:absolute;overflow:hidden;border-radius:calc(var(--mu)*30);background:#191b1e}
+.mtile .mplate{position:absolute;inset:0;background-size:cover;background-position:center;
+               opacity:0;transition:opacity .85s cubic-bezier(.4,0,.2,1),filter .85s ease}
+body[data-state="day"]       .mtile .mplate.d{opacity:1}
+body[data-state="night-on"]  .mtile .mplate.n{opacity:1}
+body[data-state="night-off"] .mtile .mplate.off{opacity:1}
+
+.t-clock {left:0;      top:0;      width:42.07%;height:46.35%}
+.t-frames{left:42.07%; top:0;      width:57.93%;height:46.35%}
+.t-screen{left:0;      top:46.35%; width:100%;  height:25.88%}
+.t-deskL {left:0;      top:72.23%; width:50%;   height:27.77%}
+.t-deskR {left:50%;    top:72.23%; width:50%;   height:27.77%}
+
+/* seam + the tour/tap spotlight */
+.mtile::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;
+  box-shadow:inset 0 0 0 calc(var(--mu)*2.4) var(--seam);transition:box-shadow .4s}
+.mtile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:6;
+  box-shadow:inset 0 0 0 calc(var(--mu)*3.4) var(--ring),inset 0 0 calc(var(--mu)*140) rgba(255,255,255,.08);
+  opacity:0;transition:opacity .4s}
+.mtile.spot::after{opacity:1}
+.mscene.focusing .mtile:not(.spot) .mplate{filter:brightness(.52) saturate(.9)}
+
+/* ── hotspots ────────────────────────────────────────────── */
+.mhot{position:absolute;z-index:7;cursor:pointer;background:none;border:0;padding:0;margin:0;
+  font:inherit;color:inherit;-webkit-appearance:none;appearance:none;outline:none;
+  border-radius:calc(var(--mu)*34);display:block;text-decoration:none}
+.mhot:focus-visible{box-shadow:0 0 0 calc(var(--mu)*5) rgba(120,170,255,.8)}
+
+/* ── pills (live in a scene-level layer so tiles never clip them) ── */
+.mui{position:absolute;inset:0;z-index:9;pointer-events:none}
+.mpill{position:absolute;display:inline-flex;align-items:center;gap:calc(var(--mu)*9);
+  width:max-content;max-width:92vw;
+  padding:calc(var(--mu)*11) calc(var(--mu)*20);
+  font-size:max(11px,calc(var(--mu)*29));line-height:1.2;font-weight:500;text-align:center;
+  letter-spacing:-.005em;
+  color:var(--pill-fg);background:var(--pill-bg);border:1px solid var(--pill-ring);
+  border-radius:999px;white-space:nowrap;
+  backdrop-filter:blur(calc(var(--mu)*18)) saturate(1.4);
+  -webkit-backdrop-filter:blur(calc(var(--mu)*18)) saturate(1.4);
+  box-shadow:var(--pill-shadow);
+  opacity:0;transform:translate(var(--px,-50%),calc(var(--mu)*18)) scale(.92);
+  transform-origin:50% 100%;pointer-events:none;
+  transition:opacity .28s ease,transform .4s cubic-bezier(.2,.9,.25,1)}
+.mpill.show{opacity:1;transform:translate(var(--px,-50%),0) scale(1)}
+
+/* ── the display inside the screen tile ──────────────────── */
+.mscreen{position:absolute;left:27.7%;top:9.2%;width:44.7%;height:56.6%;overflow:hidden;
+         background:#e6e7e2;border-radius:calc(var(--mu)*6)}
+.mscreen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.mscreen.hasVideo video{display:block}
+.mplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);
+  width:calc(var(--mu)*132);height:calc(var(--mu)*132);border-radius:50%;border:0;
+  background:rgba(255,255,255,.42);backdrop-filter:blur(calc(var(--mu)*18));
+  -webkit-backdrop-filter:blur(calc(var(--mu)*18));
+  box-shadow:0 calc(var(--mu)*6) calc(var(--mu)*24) rgba(0,0,0,.18),
+             inset 0 0 0 calc(var(--mu)*2) rgba(255,255,255,.6);
+  display:grid;place-items:center;cursor:pointer;z-index:9;opacity:0;
+  transition:opacity .3s ease,transform .36s cubic-bezier(.2,.9,.25,1)}
+.mscreen.paused .mplay{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.mplay svg{width:42%;height:42%;fill:#1c1e20;opacity:.82}
+.mplay .ic-pause{display:none}
+.mscreen.paused .mplay .ic-play{display:block}
+.mscreen.paused .mplay .ic-pause{display:none}
+.mscreen:not(.paused) .mplay .ic-play{display:none}
+.mscreen:not(.paused) .mplay .ic-pause{display:block}
+/* mute / volume toggle, lower-right of the display */
+.msound{position:absolute;right:4.5%;bottom:6%;
+  width:calc(var(--mu)*78);height:calc(var(--mu)*78);border-radius:50%;border:0;padding:0;
+  background:rgba(255,255,255,.42);
+  backdrop-filter:blur(calc(var(--mu)*14));-webkit-backdrop-filter:blur(calc(var(--mu)*14));
+  box-shadow:0 calc(var(--mu)*4) calc(var(--mu)*14) rgba(0,0,0,.16),
+             inset 0 0 0 calc(var(--mu)*1.6) rgba(255,255,255,.6);
+  display:grid;place-items:center;cursor:pointer;z-index:10;
+  opacity:0;transition:opacity .3s ease,background .3s}
+.mscreen.hasVideo .msound{opacity:1}
+.mscreen:not(.hasVideo) .msound{display:none}
+.msound:active{background:rgba(255,255,255,.62)}
+.msound svg{width:48%;height:48%;fill:#1c1e20;opacity:.82}
+.mscreen.muted .msound .ic-on{display:none}
+.mscreen:not(.muted) .msound .ic-off{display:none}
+
+/* ── social / CV row on the upper-right wall ─────────────── */
+.mlinks{position:absolute;left:39%;top:24%;transform:translateX(-50%);
+        display:flex;flex-direction:row;width:max-content;
+        gap:calc(var(--mu)*6);z-index:8}
+/* the <a> stays a full 43px fingertip tap target; the visible disc is the smaller ::before */
+.mlinks a{position:relative;flex:0 0 auto;
+  width:calc(var(--mu)*128);height:calc(var(--mu)*128);border-radius:50%;
+  display:grid;place-items:center;color:var(--pill-fg);
+  opacity:0;transform:translateY(calc(var(--mu)*16)) scale(.82);
+  transition:opacity .4s ease,transform .5s cubic-bezier(.2,.9,.25,1);
+  transition-delay:var(--ld,0s)}
+.mlinks a::before{content:"";position:absolute;inset:calc(var(--mu)*21);border-radius:50%;
+  background:var(--pill-bg);border:1px solid var(--pill-ring);
+  box-shadow:0 calc(var(--mu)*3) calc(var(--mu)*10) rgba(26,24,20,.08);
+  backdrop-filter:blur(calc(var(--mu)*16)) saturate(1.25);
+  -webkit-backdrop-filter:blur(calc(var(--mu)*16)) saturate(1.25);
+  opacity:.58;transition:opacity .3s ease}
+.mlinks a:nth-child(2){--ld:.07s}
+.mlinks a:nth-child(3){--ld:.14s}
+.mscene.ready .mlinks a{opacity:1;transform:none}
+.mlinks svg{position:relative;width:31%;height:31%;fill:currentColor;
+  opacity:.82;transition:opacity .3s ease}
+.mlinks a:active::before,.mlinks a:focus-visible::before{opacity:.96}
+.mlinks a:active svg,.mlinks a:focus-visible svg{opacity:1}
+
+/* ── the three wall prints inside the frames tile ────────── */
+.mframe{position:absolute;overflow:hidden;background:#f1f0ed;filter:brightness(var(--print-dim));
+  transition:filter .85s cubic-bezier(.4,0,.2,1);box-shadow:inset 0 0 calc(var(--mu)*9) rgba(0,0,0,.14)}
+.mframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+  opacity:0;transition:opacity .4s cubic-bezier(.4,0,.2,1)}
+.mframe img.on{opacity:1}
+/* openings measured off frames-day.webp by edge detection, so the art fills them exactly */
+#mfA{left:8.96%; top:59.65%;width:16.00%;height:14.90%}
+#mfB{left:39.76%;top:52.35%;width:15.79%;height:15.45%}
+#mfC{left:39.76%;top:78.50%;width:15.79%;height:13.10%}
+
+/* ── mug vapour inside the screen tile ───────────────────── */
+.mvapour{position:absolute;left:92.5%;top:60%;width:7%;height:16%;pointer-events:none;
+  opacity:0;transition:opacity .55s ease;z-index:4}
+.mvapour.on{opacity:var(--steam)}
+.mvapour i{position:absolute;left:50%;bottom:0;width:62%;height:30%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0));
+  filter:blur(calc(var(--mu)*6));opacity:0;transform:translate(-50%,0) scale(.5)}
+.mvapour.on i{animation:rise 3.6s cubic-bezier(.3,.1,.5,1) infinite}
+.mvapour.on i:nth-child(2){animation-delay:1.2s}
+.mvapour.on i:nth-child(3){animation-delay:2.4s}
+
+/* ── hint + replay ───────────────────────────────────────── */
+.mhint{position:absolute;left:50%;bottom:calc(var(--mu)*30);transform:translateX(-50%);
+  z-index:10;font-size:max(11px,calc(var(--mu)*34));color:var(--pill-fg);
+  background:var(--pill-bg);border:1px solid var(--pill-ring);
+  padding:calc(var(--mu)*14) calc(var(--mu)*26);border-radius:999px;
+  box-shadow:var(--pill-shadow);backdrop-filter:blur(calc(var(--mu)*20));
+  -webkit-backdrop-filter:blur(calc(var(--mu)*20));
+  opacity:0;pointer-events:none;transition:opacity .5s ease}
+.mhint.show{opacity:.92}
+
+/* ── entrance: tiles rise + dissolve in, top to bottom ───── */
+.mscene.enter .mtile{animation:mtileIn 1s cubic-bezier(.22,.78,.24,1) both;animation-delay:var(--md,0s)}
+#tClock {--md:.05s}
+#tFrames{--md:.14s}
+#tScreen{--md:.26s}
+#tDeskL {--md:.38s}
+#tDeskR {--md:.46s}
+@keyframes mtileIn{
+  0%  {opacity:0;transform:translateY(calc(var(--mu)*70)) scale(1.02);filter:blur(calc(var(--mu)*18))}
+  40% {opacity:1}
+  100%{opacity:1;transform:none;filter:blur(0)}
+}
+@media (prefers-reduced-motion:reduce){ .mscene.enter .mtile{animation-duration:.01s} .mvapour.on i{animation:none} }
 </style>
 </head>
 <body data-state="day">
@@ -457,8 +625,8 @@ body[data-state="night-off"] .screen .amb.nightoff{opacity:1}
 
     <div class="layer ui">
       <button class="hot" id="lampHot"  aria-label="Toggle the lighting"></button>
-      <div    class="hot" id="clockHot" role="img" aria-label="Wall clock showing California time"></div>
-      <div    class="hot" id="plantHot" role="img" aria-label="House plant"></div>
+      <div    class="hot" id="clockHot" role="button" tabindex="0" aria-label="Wall clock showing California time"></div>
+      <div    class="hot" id="plantHot" role="button" tabindex="0" aria-label="House plant"></div>
 
       <div class="pill action" id="lampPill"  style="left:11%;top:14.2%;--px:-50%">Switch to dark mode</div>
       <div class="pill chat"   id="clockPill" style="left:26.4%;top:10.1%;--px:-50%;--tail:50%">10:41 AM in California</div>
@@ -546,6 +714,100 @@ body[data-state="night-off"] .screen .amb.nightoff{opacity:1}
       <div class="pill action" id="playPill" style="left:11.5%;top:93.8%;--px:-50%">Check out my side-folio ↗</div>
     </div>
   </section>
+
+</div>
+</div>
+
+<!-- ═══════════ MOBILE / PORTRAIT — five stacked tiles ═══════════ -->
+<div class="mstage" id="mstage">
+<div class="mscene" id="mscene">
+
+  <!-- clock + lamp -->
+  <div class="mtile t-clock" id="tClock">
+    <div class="mplate d" style="background-image:url('img/m/clock-day.webp')"></div>
+    <div class="mplate n" style="background-image:url('img/m/clock-on.webp')"></div>
+    <div class="mplate off" style="background-image:url('img/m/clock-off.webp')"></div>
+    <button class="mhot" id="mLamp"  style="left:16%;top:46%;width:55%;height:34%" aria-label="Toggle the lighting"></button>
+    <button class="mhot" id="mClock" style="left:66%;top:12%;width:32%;height:35%" aria-label="Wall clock showing California time"></button>
+  </div>
+
+  <!-- frames -->
+  <div class="mtile t-frames" id="tFrames">
+    <div class="mplate d" style="background-image:url('img/m/frames-day.webp')"></div>
+    <div class="mplate n" style="background-image:url('img/m/frames-on.webp')"></div>
+    <div class="mplate off" style="background-image:url('img/m/frames-off.webp')"></div>
+    <div class="mframe" id="mfA"><img alt=""><img alt=""></div>
+    <div class="mframe" id="mfB"><img alt=""><img alt=""></div>
+    <div class="mframe" id="mfC"><img alt=""><img alt=""></div>
+    <a class="mhot" id="mWorks" href="https://sanvikapatil.framer.website/work" target="_blank" rel="noopener"
+       style="left:0;top:0;width:100%;height:100%" aria-label="See all my work"></a>
+    <div class="mlinks" id="mLinks">
+      <a href="https://www.linkedin.com/in/sanvika-patil-9ab088209/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.3h4v11.2H3zM9.4 9.3h3.83v1.53h.05c.53-1 1.84-2.07 3.78-2.07 4.04 0 4.79 2.66 4.79 6.12v5.62h-4v-4.98c0-1.19-.02-2.72-1.66-2.72-1.66 0-1.91 1.3-1.91 2.63v5.07h-4z"/></svg>
+      </a>
+      <a href="mailto:sanvikaa.patil@gmail.com" aria-label="Email sanvikaa.patil@gmail.com">
+        <svg viewBox="0 0 24 24"><path d="M3.4 5.5h17.2c.77 0 1.4.63 1.4 1.4v10.2c0 .77-.63 1.4-1.4 1.4H3.4c-.77 0-1.4-.63-1.4-1.4V6.9c0-.77.63-1.4 1.4-1.4zm.9 2.2 7.7 5.3 7.7-5.3zM20 9.9l-7.4 5.1a1 1 0 0 1-1.2 0L4 9.9v6.4h16z"/></svg>
+      </a>
+      <a id="mDocLink" href="#" aria-label="Resume">
+        <svg viewBox="0 0 24 24"><path d="M6 2.6h7.2L19.4 8.8v12.1c0 .83-.67 1.5-1.5 1.5H6c-.83 0-1.5-.67-1.5-1.5V4.1c0-.83.67-1.5 1.5-1.5zm6.7 1.9v4.1h4.1zM7.6 12.2h8.8v1.8H7.6zm0 3.6h8.8v1.8H7.6z"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- screen band: display, plant, pens, mug -->
+  <div class="mtile t-screen" id="tScreen">
+    <div class="mplate d" style="background-image:url('img/m/screen-day.webp')"></div>
+    <div class="mplate n" style="background-image:url('img/m/screen-on.webp')"></div>
+    <div class="mplate off" style="background-image:url('img/m/screen-off.webp')"></div>
+    <div class="mscreen paused" id="mScreen">
+      <video id="mVideo" muted loop playsinline preload="metadata"></video>
+      <button class="mplay" id="mPlay" aria-label="Play or pause">
+        <svg class="ic-play"  viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.23.67l10.5-6.8a.8.8 0 0 0 0-1.34L9.23 4.53A.8.8 0 0 0 8 5.2z"/></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24"><path d="M7 4.5h3.2v15H7zM13.8 4.5H17v15h-3.2z"/></svg>
+      </button>
+      <button class="msound" id="mSound" aria-label="Sound on or off">
+        <svg class="ic-on"  viewBox="0 0 24 24"><path d="M4 9.2h3.4L12.4 5v14L7.4 14.8H4zM15.4 8.8a4.6 4.6 0 0 1 0 6.4l1.3 1.3a6.4 6.4 0 0 0 0-9zM17.9 6.3a8.1 8.1 0 0 1 0 11.4l1.3 1.3a9.9 9.9 0 0 0 0-14z"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24"><path d="M4 9.2h3.4L12.4 5v14L7.4 14.8H4zM21.3 9.9 20 8.6l-2.2 2.2-2.2-2.2-1.3 1.3 2.2 2.2-2.2 2.2 1.3 1.3 2.2-2.2 2.2 2.2 1.3-1.3-2.2-2.2z"/></svg>
+      </button>
+    </div>
+    <div class="mvapour" id="mVapour"><i></i><i></i><i></i></div>
+    <button class="mhot" id="mPlant" style="left:0;top:32%;width:17%;height:66%"   aria-label="House plant"></button>
+    <button class="mhot" id="mPens"  style="left:15%;top:60%;width:11%;height:38%"  aria-label="Pencil cup"></button>
+    <button class="mhot" id="mMug"   style="left:82%;top:84%;width:17%;height:16%"  aria-label="Coffee"></button>
+  </div>
+
+  <!-- desk left: papercut + keyboard -->
+  <div class="mtile t-deskL" id="tDeskL">
+    <div class="mplate d" style="background-image:url('img/m/deskL-day.webp')"></div>
+    <div class="mplate n" style="background-image:url('img/m/deskL-on.webp')"></div>
+    <div class="mplate off" style="background-image:url('img/m/deskL-off.webp')"></div>
+    <a class="mhot" id="mPaper" href="https://sanvikapatil.framer.website/play" target="_blank" rel="noopener"
+       style="left:15%;top:3%;width:47%;height:29%" aria-label="Check out my side-folio"></a>
+    <a class="mhot" id="mKbd" href="mailto:sanvikaa.patil@gmail.com"
+       style="left:58%;top:0;width:42%;height:15%" aria-label="Email sanvikaa.patil@gmail.com"></a>
+  </div>
+
+  <!-- desk right: notebook -->
+  <div class="mtile t-deskR" id="tDeskR">
+    <div class="mplate d" style="background-image:url('img/m/deskR-day.webp')"></div>
+    <div class="mplate n" style="background-image:url('img/m/deskR-on.webp')"></div>
+    <div class="mplate off" style="background-image:url('img/m/deskR-off.webp')"></div>
+    <button class="mhot" id="mBook" style="left:27%;top:7%;width:67%;height:41%" aria-label="Preview resume"></button>
+  </div>
+
+  <!-- pills (scene-level so tiles never clip them) -->
+  <div class="mui" id="mui">
+    <div class="mpill action" id="mLampPill"  style="left:24%;top:34%;--px:-50%">Switch to dark mode</div>
+    <div class="mpill chat"   id="mClockPill" style="left:33%;top:21%;--px:-50%;--tail:62%">10:41 AM in California</div>
+    <div class="mpill action" id="mWorksPill" style="left:71%;top:18%;--px:-50%">See all my work ↗</div>
+    <div class="mpill chat"   id="mPlantPill" style="left:11%;top:58%;--px:0;--tail:14%">Hey!</div>
+    <div class="mpill chat"   id="mMugPill"   style="left:88%;top:68%;--px:-100%">Always love a good cup of coffee 🙂</div>
+    <div class="mpill action" id="mPaperPill" style="left:24%;top:83%;--px:-50%">Check out my side-folio ↗</div>
+    <div class="mpill action" id="mKbdPill"   style="left:50%;top:65%;--px:-50%">sanvikaa.patil@gmail.com</div>
+    <div class="mpill action" id="mBookPill"  style="left:76%;top:86%;--px:-50%">Preview my resume</div>
+  </div>
+
+  <div class="mhint" id="mHint">Tap anything to explore</div>
 
 </div>
 </div>
@@ -683,8 +945,14 @@ const STATES = [
 let si = 0;
 const lampHot  = document.getElementById('lampHot');
 const lampPill = document.getElementById('lampPill');
-const paintLamp = () => { lampPill.textContent = STATES[si].next; body.dataset.state = STATES[si].id; };
-lampHot.addEventListener('click', () => { switchSound(); si = (si + 1) % STATES.length; paintLamp(); });
+const mLampPill = document.getElementById('mLampPill');
+const paintLamp = () => {
+  lampPill.textContent = STATES[si].next;
+  if (mLampPill) mLampPill.textContent = STATES[si].next;
+  body.dataset.state = STATES[si].id;
+};
+const cycleLamp = () => { switchSound(); si = (si + 1) % STATES.length; paintLamp(); };
+lampHot.addEventListener('click', cycleLamp);
 hoverPill(lampHot, lampPill);
 paintLamp();
 
@@ -702,6 +970,7 @@ const handMin  = document.getElementById('handMin');
 const shH = document.getElementById('hShadowH'), shM = document.getElementById('hShadowM');
 const osdTime = document.getElementById('osdTime'), osdDate = document.getElementById('osdDate');
 const clockPill = document.getElementById('clockPill');
+const mClockPill = document.getElementById('mClockPill');
 const TZ = 'America/Los_Angeles';
 
 const laParts = () => {
@@ -729,9 +998,11 @@ const tick = () => {
     .format(now).replace(/\s?[AP]M/i, '');
   osdDate.textContent = new Intl.DateTimeFormat('en-US',
     { timeZone:TZ, weekday:'long', month:'long', day:'numeric' }).format(now);
-  clockPill.textContent = new Intl.DateTimeFormat('en-US',
+  const caStr = new Intl.DateTimeFormat('en-US',
     { timeZone:TZ, hour:'numeric', minute:'2-digit', hour12:true })
     .format(now) + ' in California';
+  clockPill.textContent = caStr;
+  if (mClockPill) mClockPill.textContent = caStr;
 };
 tick(); setInterval(tick, 1000);
 hoverPill(document.getElementById('clockHot'), clockPill);
@@ -923,6 +1194,168 @@ new IntersectionObserver(([e], obs) => {
   scene.classList.add('enter');
   setTimeout(() => scene.classList.add('ready'), (last + 1.15) * 1000 + 60);
 }, { threshold:.25 }).observe(scene);
+
+/* ════════════════════════════════════════════════════════════
+   MOBILE / PORTRAIT behaviour — a tap reveals each pill, a second
+   tap acts, and a one-time guided tour walks the whole desk.
+   ════════════════════════════════════════════════════════════ */
+const mscene = document.getElementById('mscene');
+if (mscene) {
+  const mq = matchMedia('(max-aspect-ratio:85/100)');
+  const M  = id => document.getElementById(id);
+
+  const setMU = () => mscene.style.setProperty('--mu', (mscene.clientWidth / 1125) + 'px');
+  setMU(); new ResizeObserver(setMU).observe(mscene);
+
+  const tiles = { clock:M('tClock'), frames:M('tFrames'), screen:M('tScreen'),
+                  deskL:M('tDeskL'), deskR:M('tDeskR') };
+
+  /* ── pills + effects ───────────────────────────────────── */
+  const mVapour = M('mVapour');
+  const vap = on => mVapour.classList.toggle('on', on !== false);
+  let shownPill = null, hideTimer = null, pillFromTour = false;
+  const clearFx   = () => mVapour.classList.remove('on');
+  const hideShown = () => { if (shownPill) { shownPill.classList.remove('show'); shownPill = null; } clearFx(); };
+  const armHide   = () => { clearTimeout(hideTimer); hideTimer = setTimeout(hideShown, 3800); };
+  const showPill  = p => { if (p !== shownPill) hideShown(); if (p) { p.classList.add('show'); shownPill = p; } pillFromTour = false; armHide(); };
+
+  /* ── guided tour ───────────────────────────────────────── */
+  const hint = M('mHint');
+  const steps = [
+    { tile:'clock',  pill:'mLampPill'  },
+    { tile:'clock',  pill:'mClockPill' },
+    { tile:'frames', pill:'mWorksPill' },
+    { tile:'screen', pill:'mPlantPill' },
+    { tile:'screen', pill:'mMugPill', fx:() => vap(true) },
+    { tile:'deskL',  pill:'mKbdPill'   },
+    { tile:'deskL',  pill:'mPaperPill' },
+    { tile:'deskR',  pill:'mBookPill'  }
+  ];
+  const RESUME_MS = 4000;                        // idle time before the loop picks itself back up
+  let tourId = 0, resumeId = 0, touring = false, tourSeen = false, tourStep = 0;
+  const spotTile = t => { for (const el of Object.values(tiles)) el.classList.toggle('spot', el === t); mscene.classList.add('focusing'); };
+  const endSpot  = () => { for (const el of Object.values(tiles)) el.classList.remove('spot'); mscene.classList.remove('focusing'); };
+  const haltTour = () => { touring = false; clearTimeout(tourId); };
+  const stopTour = () => { haltTour(); clearTimeout(resumeId); endSpot(); hideShown(); };
+  const pauseTour = () => {                      // a tap only pauses — the loop resumes on its own
+    haltTour(); endSpot();
+    clearTimeout(resumeId);
+    resumeId = setTimeout(runTour, RESUME_MS);
+  };
+  const runTour  = () => {
+    haltTour(); clearTimeout(resumeId); hideShown();
+    touring = true; tourSeen = true; hint.classList.remove('show');
+    const show = () => {                         // highlight the current element for 2s
+      if (!touring) return;
+      const s = steps[tourStep];
+      clearFx(); endSpot(); spotTile(tiles[s.tile]);
+      const p = M(s.pill);
+      if (p) { if (shownPill && shownPill !== p) shownPill.classList.remove('show'); p.classList.add('show'); shownPill = p; pillFromTour = true; }
+      s.fx && s.fx();
+      tourId = setTimeout(gap, 2000);
+    };
+    const gap  = () => {                         // 1s pause, then loop to the next element
+      if (!touring) return;
+      endSpot(); hideShown();
+      tourStep = (tourStep + 1) % steps.length;
+      tourId = setTimeout(show, 1000);
+    };
+    show();
+  };
+  mscene.addEventListener('pointerdown', pauseTour, true);
+
+  /* ── reveal-then-act ───────────────────────────────────── */
+  const wire = (hot, pillId, opts = {}) => {
+    const p = pillId ? M(pillId) : null;
+    hot.addEventListener('click', e => {
+      if (opts.link) e.preventDefault();
+      pauseTour();
+      const already = p && p === shownPill && !pillFromTour;   // a loop-shown pill still needs your reveal tap
+      if (!already) { showPill(p); opts.fx && opts.fx(); if (opts.now && opts.act) opts.act(e); }
+      else if (opts.act) opts.act(e);
+    });
+  };
+
+  wire(M('mLamp'),  'mLampPill',  { now:true, act:() => cycleLamp() });
+  wire(M('mClock'), 'mClockPill');
+  wire(M('mWorks'), 'mWorksPill', { link:true, act:() => window.open(M('mWorks').href, '_blank', 'noopener') });
+  wire(M('mPaper'), 'mPaperPill', { link:true, act:() => window.open(M('mPaper').href, '_blank', 'noopener') });
+  wire(M('mPlant'), 'mPlantPill');
+  wire(M('mMug'),   'mMugPill',   { fx:() => vap(true) });
+  M('mPens').addEventListener('click', () => { pauseTour(); pencilSound(); });
+  wire(M('mKbd'), 'mKbdPill', { link:true, act:() => {
+    const k = M('mKbdPill');
+    if (navigator.clipboard) navigator.clipboard.writeText(EMAIL).then(() => {
+      k.textContent = 'Copied — opening mail'; setTimeout(() => k.textContent = EMAIL, 2600);
+    }, () => {});
+    location.href = 'mailto:' + EMAIL;
+  }});
+  wire(M('mBook'), 'mBookPill', { act:() => openResume() });
+
+  const mDoc = M('mDocLink');
+  if (docHref) { mDoc.href = docHref; mDoc.target = '_blank'; mDoc.rel = 'noopener'; }
+  else mDoc.addEventListener('click', e => { e.preventDefault(); pauseTour(); openResume(); });
+
+  /* ── the display video ─────────────────────────────────── */
+  const mScreenEl = M('mScreen'), mVideo = M('mVideo'), mPlay = M('mPlay'), mSound = M('mSound');
+  let mHas = !!SCREEN_VIDEO;
+  const mSyncSound = () => mScreenEl.classList.toggle('muted', !mHas || mVideo.muted);
+  if (mHas) {
+    mVideo.src = SCREEN_VIDEO;
+    mScreenEl.classList.add('hasVideo');
+    mVideo.addEventListener('error', () => { mScreenEl.classList.remove('hasVideo'); mHas = false; mSyncSound(); });
+  }
+  mSyncSound();                                         // starts muted, so the toggle shows the off icon
+  let mWanted = false;
+  const mPlayIt  = () => { mScreenEl.classList.remove('paused'); if (mHas) mVideo.play().catch(()=>{}); };
+  const mPauseIt = () => { mScreenEl.classList.add('paused');    if (mHas) mVideo.pause(); };
+  mPlay.addEventListener('click', e => { e.stopPropagation(); pauseTour();
+    mWanted = mScreenEl.classList.contains('paused'); mWanted ? mPlayIt() : mPauseIt(); });
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { if (mWanted !== false || !mScreenEl.dataset.started) { mScreenEl.dataset.started = '1'; mWanted = true; mPlayIt(); } }
+    else mPauseIt();
+  }, { threshold:.4 }).observe(mScreenEl);
+  mSound.addEventListener('click', e => {              // the viewer's own mute / unmute
+    e.stopPropagation(); pauseTour();
+    if (!mHas) return;
+    mVideo.muted = !mVideo.muted; mVideo.volume = 1; mSyncSound();
+    if (!mVideo.muted && mScreenEl.classList.contains('paused')) { mWanted = true; mPlayIt(); }
+  });
+
+  /* ── the three wall prints (own rotator) ───────────────── */
+  const mWins = ['mfA','mfB','mfC'].map(id => M(id));
+  const mShowing = [null,null,null];
+  let mQueue = 0, mTurn = 0, mTimer = null;
+  const mNext = () => {
+    for (let k = 0; k < FRAME_ART.length; k++) {
+      const c = FRAME_ART[(mQueue + k) % FRAME_ART.length];
+      if (!mShowing.includes(c)) { mQueue = (mQueue + k + 1) % FRAME_ART.length; return c; }
+    }
+    return FRAME_ART[mQueue];
+  };
+  const mHang = (i, src) => {
+    const [a, b] = mWins[i].children;
+    const lit = a.classList.contains('on') ? a : b, dark = lit === a ? b : a;
+    const swap = () => { dark.classList.add('on'); lit.classList.remove('on'); mShowing[i] = src; };
+    dark.src = src;
+    dark.decode ? dark.decode().then(swap, swap) : (dark.complete ? swap() : dark.onload = swap);
+  };
+  mWins.forEach((_, i) => mHang(i, mNext()));
+  const mRotate = () => { mHang(mTurn, mNext()); mTurn = (mTurn + 1) % mWins.length; };
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { if (!mTimer) mTimer = setInterval(mRotate, FRAME_EVERY); }
+    else { clearInterval(mTimer); mTimer = null; }
+  }, { threshold:.2 }).observe(tiles.frames);
+
+  /* ── entrance + first tour ─────────────────────────────── */
+  let mEntered = false;
+  new IntersectionObserver(([e], obs) => {
+    if (!e.isIntersecting || mEntered || !mq.matches) return;
+    mEntered = true; obs.disconnect();
+    mscene.classList.add('enter');
+    setTimeout(() => { mscene.classList.add('ready'); if (!tourSeen) runTour(); }, 1500);
+  }, { threshold:.3 }).observe(mscene);
+}
 
 })();
 </script>
